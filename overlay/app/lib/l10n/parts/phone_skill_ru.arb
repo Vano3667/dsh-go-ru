@@ -111,5 +111,14 @@
   "phoneSkillKeyEnter": "Enter",
   "phoneSkillConditionGroup": "({text})",
   "phoneSkillStepPageCap": "{pages, plural, =1{, не более 1 страницы} few{, не более {pages} страниц} many{, не более {pages} страниц} other{, не более {pages} страниц}}",
-  "phoneSkillStepScrollIn": "Прокрутить {dir} в {target}"
+  "phoneSkillStepScrollIn": "Прокрутить {dir} в {target}",
+  "phoneSkillScriptRemove": "Больше не воспроизводить",
+  "phoneSkillScriptRemoveTitle": "Больше не воспроизводить этот навык?",
+  "phoneSkillScriptRemoveBody": "Скрипт удалится, навык останется — модель будет делать шаги сама. Вернуть можно кнопкой «Восстановить предыдущую версию» на странице навыка.",
+  "phoneSkillScriptRemoveConfirm": "Не воспроизводить",
+  "phoneSkillScriptRemoved": "Теперь модель делает шаги сама",
+  "phoneSkillScriptRenameTitle": "Имя параметра",
+  "phoneSkillScriptRenameHint": "Модель передаёт значение под этим именем при воспроизведении",
+  "phoneSkillScriptRenamed": "Переименовано",
+  "phoneSkillScriptGone": "У этого навыка больше нет скрипта воспроизведения."
 }
