@@ -1,0 +1,98 @@
+name: build-apk
+
+on:
+  workflow_dispatch:
+    inputs:
+      side:
+        description: "Build as side app (dsh_app.test, installs next to the official app, keeps its data)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - name: Show disk
+        run: df -h / /mnt 2>/dev/null || df -h /
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android/sdk/ndk/* "$AGENT_TOOLSDIRECTORY" || true
+          sudo apt-get clean
+          df -h /
+
+      - name: Checkout upstream source
+        run: |
+          git clone --depth 1 --branch main https://github.com/ccch1mneyyy/dsh-Go.git src
+          git -C src log -1 --format='upstream %h %ad %s'
+
+      - name: Apply overlay
+        run: |
+          if [ -n "$(ls -A overlay 2>/dev/null)" ]; then
+            cp -a overlay/. src/
+            echo "overlay applied:"; (cd overlay && find . -type f | head -20)
+          else
+            echo "no overlay yet: building upstream as-is"
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+
+      - name: Flutter info
+        run: |
+          flutter --version
+          echo "FLUTTER_ROOT=$FLUTTER_ROOT"
+          grep -rn "NDK_VERSION" "$FLUTTER_ROOT/packages/flutter_tools/gradle/src/main/kotlin/" | head -5 || true
+
+      - name: Android SDK + NDK
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ndk=$(grep -rhoE 'NDK_VERSION[^"]*"[0-9.]+"' "$FLUTTER_ROOT/packages/flutter_tools/gradle/src/main/kotlin/" 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
+          echo "flutter ndkVersion=${ndk:-unknown}"
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" >/dev/null || true
+          if [ -n "$ndk" ]; then sdkmanager --install "ndk;$ndk" >/dev/null || true; fi
+          ls "$ANDROID_HOME/ndk" 2>/dev/null || true
+          df -h /
+
+      - name: Regenerate l10n for extra locales
+        run: |
+          if ls src/app/lib/l10n/parts/*_ru.arb >/dev/null 2>&1; then
+            python3 src/app/tool/l10n_merge.py --check --locale ru
+            python3 src/app/tool/l10n_merge.py --locale ru
+          else
+            echo "no ru parts; keeping zh/en"
+          fi
+
+      - name: Build runtime (arm64)
+        run: bash runtime/build-runtime.sh arm64-v8a
+
+      - name: Build APK
+        env:
+          DSH_BETA_TOKEN_FILE: ""
+        run: |
+          extra=""
+          if [ "${{ inputs.side }}" = "true" ]; then extra="--side"; fi
+          bash tooling/build-apk.sh -f arm64 --no-companion --no-star $extra
+          ls -la app/build/app/outputs/flutter-apk/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dsh-go-ru-arm64
+          path: app/build/app/outputs/flutter-apk/*.apk
+          retention-days: 14
+          if-no-files-found: error
