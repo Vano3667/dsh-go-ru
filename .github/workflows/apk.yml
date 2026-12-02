@@ -28,7 +28,9 @@ jobs:
 
       - name: Checkout upstream source
         run: |
-          git clone --depth 1 --branch main https://github.com/ccch1mneyyy/dsh-Go.git src
+          git clone --filter=blob:none --no-checkout https://github.com/ccch1mneyyy/dsh-Go.git src
+          git -C src fetch --depth 1 origin 655f5f17a11ddf4e87bddaeee201585b27400cf0
+          git -C src checkout --detach FETCH_HEAD
           git -C src log -1 --format='upstream %h %ad %s'
 
       - name: Apply overlay
@@ -76,8 +78,25 @@ jobs:
             echo "no ru parts; keeping zh/en"
           fi
 
-      - name: Build runtime (arm64)
-        run: bash src/runtime/build-runtime.sh arm64-v8a
+      - name: Runtime bundle (reused from the official 1.6.1 APK)
+        run: |
+          curl -fL --retry 3 -o /tmp/rt.tar https://github.com/Vano3667/dsh-go-ru/releases/download/runtime-1.6.1/rt-bundle.tar
+          tar -xf /tmp/rt.tar -C src
+          cd src && python3 -I tooling/check_runtime_bundle.py arm64
+
+      - name: Patch build-apk to accept the prebuilt tawcroot lib
+        run: |
+          python3 - <<'PY'
+          p = 'src/tooling/build-apk.sh'
+          s = open(p).read()
+          old = 'if ! python3 -I "$ROOT/runtime/tawcroot/build.py"; then'
+          new = ('if [ -f "$ROOT/runtime/out-tawcroot/jniLibs/arm64-v8a/libtawcroot.so" ]; then\n'
+                 '  echo "build-apk: using prebuilt libtawcroot.so" >&2\n'
+                 'elif ! python3 -I "$ROOT/runtime/tawcroot/build.py"; then')
+          assert old in s, 'anchor not found'
+          open(p, 'w').write(s.replace(old, new, 1))
+          PY
+          grep -n "prebuilt libtawcroot" src/tooling/build-apk.sh
 
       - name: Build APK
         env:
