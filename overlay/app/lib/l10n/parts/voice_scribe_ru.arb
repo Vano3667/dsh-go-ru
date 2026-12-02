@@ -1,0 +1,18 @@
+{
+  "voiceScribeReadFailed": "Не удалось прочитать голосовые настройки. Повторите.",
+  "voiceScribeSavedReadFailed": "Сохранено. Обновите, чтобы увидеть последние настройки.",
+  "voiceScribeSaveUnconfirmed": "Не удалось подтвердить сохранение, обновите или повторите.",
+  "voiceScribeTitle": "Настройки голоса",
+  "voiceScribePolishPrompt": "Промпт для вычитки",
+  "voiceScribeLanguage": "Язык распознавания",
+  "voiceScribeRefresh": "Обновить",
+  "voiceScribeHostChanged": "Подключение изменилось. Откройте заново, чтобы продолжить.",
+  "voiceScribeUnsupported": "На этом соединении настройки голоса недоступны.",
+  "voiceScribePluginDefault": "По умолчанию",
+  "voiceScribeBuiltInPrompt": "Встроенный промпт",
+  "voiceScribeProviders": "Сервисы распознавания",
+  "voiceScribeKeySet": "Ключ задан",
+  "voiceScribeNoKey": "Ключ не задан",
+  "voiceScribeHotwords": "Ключевые слова",
+  "voiceScribeHotwordRules": "{count, plural, =1{1 правило} few{{count} правила} many{{count} правил} other{{count} правила}}"
+}

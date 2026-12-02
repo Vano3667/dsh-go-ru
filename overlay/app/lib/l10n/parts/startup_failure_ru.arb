@@ -1,0 +1,6 @@
+{
+  "phoneStartupFailureStopping": "Запуск не удался, останавливаюсь",
+  "phoneStartupFailureStoppingDetail": "Запуск не удался, останавливаюсь. {reason}",
+  "phoneStartupTokenTimeout": "Ожидание запуска истекло: за 180 секунд не пришёл маркер запуска. Проверьте журналы.",
+  "phoneStartupPortNotReady": "Метка запуска получена, но порт локального сервиса ещё не готов. Проверьте журналы"
+}

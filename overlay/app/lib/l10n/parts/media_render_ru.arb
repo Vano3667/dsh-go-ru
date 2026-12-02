@@ -1,0 +1,7 @@
+{
+  "mediaImageLoading": "Загрузка изображения",
+  "mediaImageReload": "Загрузить заново",
+  "mediaImageReloadHint": "Файл читается заново; повторной генерации и списаний нет",
+  "mediaVideoNoPoster": "Нажмите, чтобы включить видео",
+  "mediaSavedFilesCount": "Сохранено в галерею файлов: {count}"
+}
